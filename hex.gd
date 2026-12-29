@@ -17,6 +17,19 @@ static func to_pixel(cell: Vector2i, size: float) -> Vector2:
 	return Vector2(size * sqrt(3.0) * (cell.x + cell.y / 2.0), size * 1.5 * cell.y)
 
 
+## Клетки на прямой между a и b без самих концов. side = 1 или -1 решает,
+## какую из двух клеток брать, когда прямая идёт ровно по их границе.
+static func line(a: Vector2i, b: Vector2i, side: float) -> Array:
+	var from := to_pixel(a, 1.0)
+	var to := to_pixel(b, 1.0)
+	var shift := (to - from).orthogonal().normalized() * 0.001 * side
+	var steps := distance(a, b)
+	var cells := []
+	for i in range(1, steps):
+		cells.append(from_pixel(from.lerp(to, float(i) / steps) + shift, 1.0))
+	return cells
+
+
 static func from_pixel(point: Vector2, size: float) -> Vector2i:
 	var q := (sqrt(3.0) / 3.0 * point.x - point.y / 3.0) / size
 	var r := (2.0 / 3.0 * point.y) / size
